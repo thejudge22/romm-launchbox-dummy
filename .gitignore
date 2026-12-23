@@ -1,0 +1,15 @@
+# Python bytecode & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS & editor files
+.DS_Store
+
+# Generated dummy ROM outputs & local caches
+*.dummy
+Metadata.zip
+Metadata.zip.part
+
+# Agent scratch
+.superpowers/
