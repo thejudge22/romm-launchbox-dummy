@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RomM LaunchBox Dummy Generator</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f0f2f5;
+      --text: #16191f;
+      --muted: #5a6475;
+      --border: #d9dee7;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --ok-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+      --err-border: #fecaca;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --surface: #171b24;
+        --surface-subtle: #1f2533;
+        --text: #e8ecf4;
+        --muted: #9aa5b8;
+        --border: #2c3446;
+        --accent: #4f8cff;
+        --accent-hover: #3b7bf6;
+        --accent-soft: #1a2742;
+        --ok-bg: #0d2b22;
+        --ok-text: #6ee7b7;
+        --ok-border: #17523f;
+        --warn-bg: #2e240e;
+        --warn-text: #fcd34d;
+        --warn-border: #5c4616;
+        --err-bg: #311417;
+        --err-text: #fca5a5;
+        --err-border: #632229;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .cache-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .pill.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .pill.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    button {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      padding: 9px 18px;
+      font-weight: 600;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+    }
+
+    input[type="search"],
+    input[type="text"] {
+      width: 100%;
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input[type="search"]::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      display: none;
+    }
+
+    input[type="search"] {
+      padding-right: 32px;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 1rem;
+      line-height: 1;
+      display: none;
+    }
+
+    .clear-search.visible { display: inline-block; }
+
+    .platform-list {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+
+    .platform-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: var(--surface);
+    }
+
+    .platform-row:last-child { border-bottom: none; }
+    .platform-row:hover { background: var(--surface-subtle); }
+    .platform-row.selected { background: var(--accent-soft); }
+
+    .platform-row input[type="checkbox"] {
+      margin: 0;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .slug-badge {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      min-width: 96px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .plat-name {
+      flex: 1;
+      overflow-wrap: break-word;
+    }
+
+    .unmapped-tag {
+      font-size: 0.75rem;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: grid;
+      gap: 5px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .rt-panel {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+
+    .rt-panel.open { display: flex; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cli-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cli-box code {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: var(--muted);
+    }
+
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .banner.show { display: block; }
+    .banner.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+    .banner.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+    .banner.err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+
+    .results-list {
+      display: grid;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+
+    .result-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+    }
+
+    .count-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div>
+        <h1>RomM LaunchBox Dummy Generator</h1>
+        <p class="subtitle">Generate 0-byte <code>(launchbox-id)</code> placeholder folders for browsing full platform catalogs in RomM.</p>
+      </div>
+      <div class="cache-bar">
+        <span id="cachePill" class="pill">Checking cache…</span>
+        <button id="refreshBtn" type="button">Refresh Metadata</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="Search platforms or RomM slugs (e.g. dreamcast, snes, psx)…" autocomplete="off" />
+          <button id="clearSearchBtn" class="clear-search" type="button" aria-label="Clear search">&times;</button>
+        </div>
+        <button id="selectMappedBtn" type="button">Select All Mapped</button>
+        <button id="clearSelBtn" type="button">Clear</button>
+        <span id="selectedCount" class="count-meta">0 selected</span>
+      </div>
+
+      <div id="platformList" class="platform-list" role="region" aria-label="Platforms">
+        <div class="empty-state">Loading platforms…</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="form-grid">
+        <label class="field">
+          Output folder (creates &lt;slug&gt;/ subfolders here)
+          <input id="outDirInput" type="text" placeholder="." />
+        </label>
+        <label class="field">
+          Extension
+          <input id="extInput" type="text" value=".dummy" />
+        </label>
+      </div>
+
+      <div class="options-row">
+        <label class="check-inline">
+          <input id="allGamesCheck" type="checkbox" checked />
+          <span>Include all games (released, unreleased, homebrew, hacks)</span>
+        </label>
+        <label class="check-inline">
+          <input id="dryRunCheck" type="checkbox" />
+          <span>Dry run (preview counts only)</span>
+        </label>
+      </div>
+
+      <div id="rtPanel" class="rt-panel">
+        <label class="check-inline"><input type="checkbox" name="rt" value="Released" checked /> Released</label>
+        <label class="check-inline"><input type="checkbox" name="rt" value="Homebrew" /> Homebrew</label>
+        <label class="check-inline"><input type="checkbox" name="rt" value="Unlicensed" /> Unlicensed</label>
+        <label class="check-inline"><input type="checkbox" name="rt" value="Unreleased" /> Unreleased</label>
+        <label class="check-inline"><input type="checkbox" name="rt" value="ROM Hack" /> ROM Hack</label>
+      </div>
+
+      <div class="actions">
+        <button id="generateBtn" class="primary" type="button" disabled>Generate Dummy Files</button>
+        <span id="statusText" class="subtitle"></span>
+      </div>
+
+      <div class="cli-box">
+        <code id="cliPreview">./romm_launchbox_dummy.py &lt;select platforms&gt;</code>
+        <button id="copyCliBtn" type="button">Copy CLI</button>
+      </div>
+    </section>
+
+    <section id="resultsCard" class="card" style="display:none;">
+      <div id="resultBanner" class="banner"></div>
+      <div id="warningsBanner" class="banner warn"></div>
+      <div id="resultsList" class="results-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      platforms: [],
+      selected: new Set(),
+      cacheExists: false,
+      busy: false,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const cachePill = $("cachePill");
+    const refreshBtn = $("refreshBtn");
+    const searchInput = $("searchInput");
+    const clearSearchBtn = $("clearSearchBtn");
+    const selectMappedBtn = $("selectMappedBtn");
+    const clearSelBtn = $("clearSelBtn");
+    const selectedCount = $("selectedCount");
+    const platformList = $("platformList");
+    const outDirInput = $("outDirInput");
+    const extInput = $("extInput");
+    const allGamesCheck = $("allGamesCheck");
+    const dryRunCheck = $("dryRunCheck");
+    const rtPanel = $("rtPanel");
+    const generateBtn = $("generateBtn");
+    const statusText = $("statusText");
+    const cliPreview = $("cliPreview");
+    const copyCliBtn = $("copyCliBtn");
+    const resultsCard = $("resultsCard");
+    const resultBanner = $("resultBanner");
+    const warningsBanner = $("warningsBanner");
+    const resultsList = $("resultsList");
+
+    function getSelectedReleaseTypes() {
+      if (allGamesCheck.checked) return null;
+      return Array.from(document.querySelectorAll('input[name="rt"]:checked')).map((el) => el.value);
+    }
+
+    function shellQuote(val) {
+      return /^[A-Za-z0-9._\/-]+$/.test(val) ? val : `"${val.replace(/"/g, '\\"')}"`;
+    }
+
+    function updateCliPreview() {
+      const parts = ["./romm_launchbox_dummy.py"];
+      const outDir = outDirInput.value.trim();
+      if (outDir) parts.push("--out", shellQuote(outDir));
+      const ext = extInput.value.trim();
+      if (ext && ext !== ".dummy") parts.push("--ext", shellQuote(ext));
+      const rts = getSelectedReleaseTypes();
+      if (rts && rts.length > 0) parts.push("--release-types", ...rts.map(shellQuote));
+      if (dryRunCheck.checked) parts.push("--dry-run");
+      if (state.selected.size === 0) {
+        parts.push("<select platforms>");
+      } else {
+        const mappedTotal = state.platforms.filter((p) => p.mapped).length;
+        const selectedMapped = Array.from(state.selected).filter((name) => {
+          const item = state.platforms.find((p) => p.name === name);
+          return item && item.mapped;
+        }).length;
+        if (mappedTotal > 0 && state.selected.size === mappedTotal && selectedMapped === mappedTotal) {
+          parts.push("all");
+        } else {
+          const tokens = Array.from(state.selected).sort().map((name) => {
+            const item = state.platforms.find((p) => p.name === name);
+            return item && item.mapped ? item.slug : shellQuote(name);
+          });
+          parts.push(...tokens);
+        }
+      }
+      cliPreview.textContent = parts.join(" ");
+    }
+
+    function updateControls() {
+      selectedCount.textContent = `${state.selected.size} selected`;
+      generateBtn.disabled = state.busy || !state.cacheExists || state.selected.size === 0;
+      refreshBtn.disabled = state.busy;
+      selectMappedBtn.disabled = state.busy || state.platforms.length === 0;
+      clearSelBtn.disabled = state.busy || state.selected.size === 0;
+      clearSearchBtn.classList.toggle("visible", searchInput.value.length > 0);
+      updateCliPreview();
+    }
+
+    function renderPlatforms() {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!state.cacheExists) {
+        platformList.innerHTML = `<div class="empty-state">LaunchBox <code>Metadata.zip</code> is not cached yet.<br/>Click <strong>Refresh Metadata</strong> above to download (~107 MB).</div>`;
+        updateControls();
+        return;
+      }
+
+      const filtered = state.platforms.filter(
+        (p) => !q || p.name.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        platformList.innerHTML = `<div class="empty-state">No platforms match “${searchInput.value.replace(/</g, "&lt;")}”.</div>`;
+        updateControls();
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const p of filtered) {
+        const row = document.createElement("label");
+        row.className = "platform-row" + (state.selected.has(p.name) ? " selected" : "");
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = state.selected.has(p.name);
+        cb.addEventListener("change", () => {
+          if (cb.checked) state.selected.add(p.name);
+          else state.selected.delete(p.name);
+          row.classList.toggle("selected", cb.checked);
+          updateControls();
+        });
+
+        const slug = document.createElement("span");
+        slug.className = "slug-badge";
+        slug.textContent = p.slug;
+
+        const name = document.createElement("span");
+        name.className = "plat-name";
+        name.textContent = p.name;
+
+        row.append(cb, slug, name);
+        if (!p.mapped) {
+          const tag = document.createElement("span");
+          tag.className = "unmapped-tag";
+          tag.textContent = "unmapped";
+          row.append(tag);
+        }
+        frag.append(row);
+      }
+
+      platformList.innerHTML = "";
+      platformList.append(frag);
+      updateControls();
+    }
+
+    function applyPlatformPayload(data) {
+      state.cacheExists = Boolean(data.cache_exists);
+      state.platforms = data.platforms || [];
+      if (!outDirInput.value && data.default_out) {
+        outDirInput.value = data.default_out;
+      }
+      if (state.cacheExists) {
+        cachePill.className = "pill ok";
+        cachePill.textContent = `Cached (${data.cache_size_mb} MB · ${data.cache_mtime})`;
+        refreshBtn.textContent = "Refresh Metadata";
+      } else {
+        cachePill.className = "pill warn";
+        cachePill.textContent = "Not cached";
+        refreshBtn.textContent = "Download Metadata";
+      }
+      renderPlatforms();
+    }
+
+    function showError(msg) {
+      resultsCard.style.display = "block";
+      resultBanner.className = "banner err show";
+      resultBanner.textContent = msg;
+      warningsBanner.className = "banner warn";
+      resultsList.innerHTML = "";
+    }
+
+    async function loadPlatforms() {
+      state.busy = true;
+      updateControls();
+      try {
+        const resp = await fetch("/api/platforms");
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || "Failed to load platforms.");
+        applyPlatformPayload(data);
+      } catch (err) {
+        cachePill.className = "pill warn";
+        cachePill.textContent = "Error";
+        showError(err.message);
+      } finally {
+        state.busy = false;
+        updateControls();
+      }
+    }
+
+    refreshBtn.addEventListener("click", async () => {
+      state.busy = true;
+      statusText.textContent = "Downloading Metadata.zip (~107 MB)…";
+      updateControls();
+      try {
+        const resp = await fetch("/api/refresh", { method: "POST" });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || "Refresh failed.");
+        applyPlatformPayload(data);
+        statusText.textContent = "Metadata updated.";
+      } catch (err) {
+        showError(err.message);
+        statusText.textContent = "";
+      } finally {
+        state.busy = false;
+        updateControls();
+      }
+    });
+
+    searchInput.addEventListener("input", renderPlatforms);
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchInput.focus();
+      renderPlatforms();
+    });
+
+    selectMappedBtn.addEventListener("click", () => {
+      state.selected.clear();
+      for (const p of state.platforms) {
+        if (p.mapped) state.selected.add(p.name);
+      }
+      renderPlatforms();
+    });
+
+    clearSelBtn.addEventListener("click", () => {
+      state.selected.clear();
+      renderPlatforms();
+    });
+
+    allGamesCheck.addEventListener("change", () => {
+      rtPanel.classList.toggle("open", !allGamesCheck.checked);
+      updateCliPreview();
+    });
+
+    for (const el of [outDirInput, extInput, dryRunCheck, ...document.querySelectorAll('input[name="rt"]')]) {
+      el.addEventListener("input", updateCliPreview);
+      el.addEventListener("change", updateCliPreview);
+    }
+
+    copyCliBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cliPreview.textContent);
+        const orig = copyCliBtn.textContent;
+        copyCliBtn.textContent = "Copied ✓";
+        setTimeout(() => { copyCliBtn.textContent = orig; }, 1200);
+      } catch {
+        copyCliBtn.textContent = "Copy failed";
+        setTimeout(() => { copyCliBtn.textContent = "Copy CLI"; }, 1200);
+      }
+    });
+
+    generateBtn.addEventListener("click", async () => {
+      const rts = getSelectedReleaseTypes();
+      if (rts !== null && rts.length === 0) {
+        showError("Pick at least one ReleaseType or check 'Include all games'.");
+        return;
+      }
+
+      state.busy = true;
+      statusText.textContent = dryRunCheck.checked
+        ? "Scanning Metadata.xml (dry run)…"
+        : "Scanning Metadata.xml and generating dummy files…";
+      updateControls();
+
+      try {
+        const resp = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            platforms: Array.from(state.selected),
+            out_dir: outDirInput.value.trim(),
+            ext: extInput.value.trim() || ".dummy",
+            release_types: rts,
+            dry_run: dryRunCheck.checked,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || "Generation failed.");
+
+        resultsCard.style.display = "block";
+        const mode = data.dry_run ? "Dry run complete" : "Generated";
+        resultBanner.className = "banner ok show";
+        resultBanner.textContent = `${mode}: ${data.total_created.toLocaleString()} dummy file(s) across ${data.results.length} platform(s) in ${data.out_dir}`;
+
+        if (data.warnings && data.warnings.length > 0) {
+          warningsBanner.className = "banner warn show";
+          warningsBanner.textContent = data.warnings.join(" ");
+        } else {
+          warningsBanner.className = "banner warn";
+        }
+
+        resultsList.innerHTML = "";
+        for (const r of data.results) {
+          const row = document.createElement("div");
+          row.className = "result-row";
+          const left = document.createElement("span");
+          left.textContent = `${r.slug}/  ←  ${r.platform}`;
+          const right = document.createElement("span");
+          const extras = [];
+          if (r.filtered_out) extras.push(`filtered=${r.filtered_out}`);
+          if (r.skipped_duplicate) extras.push(`dup=${r.skipped_duplicate}`);
+          if (r.skipped_malformed) extras.push(`malformed=${r.skipped_malformed}`);
+          right.textContent = `${r.created.toLocaleString()} files` + (extras.length ? ` (${extras.join(", ")})` : "");
+          row.append(left, right);
+          resultsList.append(row);
+        }
+        statusText.textContent = "";
+      } catch (err) {
+        showError(err.message);
+        statusText.textContent = "";
+      } finally {
+        state.busy = false;
+        updateControls();
+      }
+    });
+
+    loadPlatforms();
+  </script>
+</body>
+</html>

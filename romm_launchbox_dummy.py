@@ -311,12 +311,38 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Parse and report counts without creating folders or files.",
     )
+    parser.add_argument(
+        "--web",
+        action="store_true",
+        help="Launch the local browser GUI (127.0.0.1) instead of running in CLI mode.",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8765,
+        help="Port for --web mode (default: 8765).",
+    )
+    parser.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Do not automatically open the browser in --web mode.",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.web:
+        from web_ui import serve_web_ui
+
+        return serve_web_ui(
+            port=args.port,
+            cache_path=args.metadata_zip,
+            default_out=args.out,
+            open_browser=not args.no_browser,
+        )
 
     if args.list_platforms is None and not args.platforms:
         parser.error("Provide one or more platform names/slugs (or 'all'), or use --list-platforms.")

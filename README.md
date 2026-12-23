@@ -18,7 +18,19 @@ RomM explicitly handles 0-byte files cleanly (leaving stored hashes blank so the
   - `LAUNCHBOX_API_ENABLED=true`
   - `ENABLE_SCHEDULED_UPDATE_LAUNCHBOX_METADATA=true`
 
-## Usage
+## Browser GUI
+
+A lightweight local web UI is included so you don't have to remember CLI flags (a minimal stdlib `http.server` is used because browsers cannot stream a 530 MB local zip or write platform folders to disk directly):
+
+```bash
+./web_ui.py
+# or
+./romm_launchbox_dummy.py --web
+```
+
+This starts a local server on `http://127.0.0.1:8765` and opens your browser automatically. Use `--port PORT` to change the port or `--no-browser` to skip auto-opening.
+
+## CLI Usage
 
 Run the script from whatever directory you want the `<platform_slug>/` folders created in (or pass `--out PATH`):
 
@@ -72,8 +84,10 @@ python3 -m unittest discover -s . -v
 
 ## Project Layout
 
-- `romm_launchbox_dummy.py` — main CLI and library module.
+- `romm_launchbox_dummy.py` — main CLI and library module (`--web` launches the GUI).
+- `web_ui.py` — stdlib `ThreadingHTTPServer` backend for the browser GUI (`127.0.0.1` only).
+- `web/index.html` — self-contained HTML/CSS/JS frontend (light/dark mode, zero frameworks).
 - `platform_map.json` — LaunchBox platform name ↔ RomM slug lookup table.
-- `test_romm_launchbox_dummy.py` — `unittest` suite.
-- `docs/superpowers/specs/` — design spec.
-- `docs/superpowers/plans/` — implementation plan.
+- `test_romm_launchbox_dummy.py` & `test_web_ui.py` — `unittest` suites.
+- `docs/superpowers/specs/` — design specs.
+- `docs/superpowers/plans/` — implementation plans.
